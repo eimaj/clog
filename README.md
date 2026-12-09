@@ -88,7 +88,7 @@ Only Claude Code exposes hooks. The other tools get the skills.
 | Hook | Trigger |
 | --- | --- |
 | `post-action-log` | Logs commits, pushes, and PRs |
-| `post-log-reminder` | Warns when the log is stale, on Bash and Agent calls, and writes a `LEARNING` tagged `hook-post-log` |
+| `post-log-reminder` | Warns when the log is stale, on Bash and Agent calls. Writes no entry |
 | `post-write-clog` | Logs a `CODE` entry per file edit |
 | `pre-agent-clog` | Logs an `ACTION` entry per subagent dispatch with a description |
 

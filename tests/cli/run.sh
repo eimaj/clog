@@ -986,7 +986,7 @@ c_hooks__cli_failure_swallowed() {
   local h
   printf '#!/bin/sh\necho boom >&2\nexit 3\n' > "$T/stub"; chmod +x "$T/stub"
   ENVX=(CLOG_BIN="$T/stub")
-  for h in pre-agent-clog.sh post-action-log.sh post-log-reminder.sh; do
+  for h in pre-agent-clog.sh post-action-log.sh; do
     STDIN=$(payload_for "$h"); hook "$h"
     expect "$h" 0 - EMPTY
   done
@@ -1179,13 +1179,12 @@ c_hooks__reminder_stale_log() {
   STDIN=$(bash_payload ls); hook post-log-reminder.sh
   expect run 0 '=WARNING: Last log entry was 120m ago. Log actions with: clog <TYPE> "<summary>"' EMPTY
   expect_file marker "$T/tmp/clog-reminder-warned" exists
-  expect_json self_log "$LOGF" '[.type,.agent,.family,.kpi,has("validation")]|join("|")' 'LEARNING|hook-post-log|interactive|prompt_gap|false'
+  expect_file writes_no_entry "$LOGF" lines=1
 }
 c_hooks__reminder_no_file_today() {
   STDIN=$(bash_payload ls); hook post-log-reminder.sh
   expect run 0 '=WARNING: No log entries today. Log actions with: clog <TYPE> "<summary>"' EMPTY
-  expect_file self_log "$LOGF" lines=1
-  expect_json entry "$LOGF" '[.type,.agent]|join("|")' 'LEARNING|hook-post-log'
+  expect_file writes_no_entry "$LOGF" absent
 }
 c_hooks__reminder_within_window() {
   touch "$T/tmp/clog-reminder-warned"
@@ -1216,18 +1215,6 @@ c_hooks__reminder_threshold_zero() {
   STDIN=$(bash_payload ls); hook post-log-reminder.sh
   expect run 0 EMPTY EMPTY
   expect_file nothing_written "$T/logs" absent
-}
-c_hooks__reminder_unknown_family() {
-  printf 'log_root: "%s"\nlog_subdir: claude\nfamilies:\n  - tooling\nkpis:\n  - prompt_gap\n' "$T/logs" > "$T/cfg.yaml"
-  STDIN=$(bash_payload ls); hook post-log-reminder.sh
-  expect run 0 '^WARNING' EMPTY
-  expect_json entry "$LOGF" '[.family,.kpi,.validation]|join("|")' 'interactive|prompt_gap|unknown_family'
-}
-c_hooks__reminder_no_lists() {
-  min_cfg
-  STDIN=$(bash_payload ls); hook post-log-reminder.sh
-  expect run 0 '^WARNING' EMPTY
-  expect_json entry "$LOGF" '[has("family"),has("kpi")]|join("|")' 'false|false'
 }
 c_hooks__reminder_no_cli() {
   mkfake
