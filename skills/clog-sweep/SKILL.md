@@ -111,7 +111,7 @@ The retro loop reads these — vague signals get ignored. Name the *pattern*, no
 
 ## Notes
 
-- Retroactive cleanup, not a substitute for inline logging. If discipline holds (Ledger persona + `post-edit-log-check.sh` hook), this sweep should find nothing.
+- Retroactive cleanup, not a substitute for inline logging. If discipline holds (Ledger persona), this sweep should find nothing.
 - Session length does not matter: jq streams the transcript, and only the short gap list enters this conversation.
 - `extract.sh` reads only this session's own tool calls. A state change made inside a subagent lives in that subagent's transcript and is not swept.
 
