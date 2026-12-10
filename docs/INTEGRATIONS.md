@@ -57,6 +57,13 @@ The `Edit` entry is repeated for `Write`, `MultiEdit` and `NotebookEdit` with th
 
 If you prefer to edit `settings.json` by hand, add the entries above under `PostToolUse` and `PreToolUse`. All four hooks exit 0 always — they will not block any tool call. Re-running `setup.sh` is safe: a hook is skipped when any entry whose matcher covers the tool (exact name, `A|B` list, regex or empty matcher) already runs it, so an existing `Edit|Write|...` entry is respected. Only missing hooks are added, to the first entry whose matcher equals the tool, and `settings.json` is rewritten in place, so a symlinked file keeps its link. If `settings.json` is not valid JSON, the installer warns and registers nothing.
 
+### Upgrading: post-edit-log-check removed
+
+`post-edit-log-check.sh` was removed, and `setup.sh` only adds hooks, so it does not clean up an older install. Until you do, every edit shows a hook error (exit 127) because the symlink points at a deleted file. On each machine that ran an older `setup.sh`:
+
+1. Delete the four `post-edit-log-check.sh` entries under `PostToolUse` (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`) in `~/.claude/settings.json`.
+2. Delete the dangling symlink: `trash ~/.claude/hooks/post-edit-log-check.sh`.
+
 ### Skills
 
 Claude Code discovers skills in `~/.claude/skills/`. After install, invoke by name in any session:

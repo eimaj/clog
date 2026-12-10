@@ -97,7 +97,7 @@ Only Claude Code exposes hooks. The other tools get the skills.
 | Claude Code | Yes, registered by `setup.sh` when `~/.claude/settings.json` exists | Yes |
 | Codex, Cursor, OpenCode | No hooks API | Yes |
 
-See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for tool-specific details.
+See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for tool-specific details. Upgrading an install that has `post-edit-log-check`? Remove it by hand: see [Upgrading](docs/INTEGRATIONS.md#upgrading-post-edit-log-check-removed).
 
 ## HTTP API
 
