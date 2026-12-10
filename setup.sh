@@ -296,7 +296,7 @@ wire_claude_code() {
   run mkdir -p "$hooks_dir"
 
   # Back up and symlink hooks
-  for hook in post-action-log.sh post-log-reminder.sh post-edit-log-check.sh \
+  for hook in post-action-log.sh post-log-reminder.sh \
     post-write-clog.sh pre-agent-clog.sh; do
     local src="${SCRIPT_DIR}/hooks/${hook}"
     local dst="${hooks_dir}/${hook}"
@@ -364,7 +364,6 @@ register_claude_hooks() {
 
   if [[ "$DRY_RUN" == "true" ]]; then
     say "[dry-run] Would register post-action-log.sh and post-log-reminder.sh in PostToolUse>Bash"
-    say "[dry-run] Would register post-edit-log-check.sh in PostToolUse>Edit/Write/MultiEdit/NotebookEdit"
     say "[dry-run] Would register post-write-clog.sh in PostToolUse>Edit/Write/MultiEdit/NotebookEdit"
     say "[dry-run] Would register post-log-reminder.sh in PostToolUse>Agent"
     say "[dry-run] Would register pre-agent-clog.sh in PreToolUse>Agent"
@@ -381,7 +380,6 @@ register_claude_hooks() {
   register_hook PostToolUse Bash "${hooks_dir}/post-log-reminder.sh"
   register_hook PostToolUse Agent "${hooks_dir}/post-log-reminder.sh"
   for tool in Edit Write MultiEdit NotebookEdit; do
-    register_hook PostToolUse "$tool" "${hooks_dir}/post-edit-log-check.sh"
     register_hook PostToolUse "$tool" "${hooks_dir}/post-write-clog.sh"
   done
   register_hook PreToolUse Agent "${hooks_dir}/pre-agent-clog.sh"

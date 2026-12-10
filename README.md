@@ -45,7 +45,7 @@ The installer detects your AI coding tools, writes `~/.config/clog/config.yaml`,
 | `--migrate` | Required when an earlier install exists: a `~/.claude/hooks/clog.sh` that is not a link to this repo's `bin/clog`, or `CLOG_BIN` set |
 | `--force` | Overwrite an existing `config.yaml` without asking |
 
-`--migrate` renames the old `clog.sh`, any real-file copies of the five hooks, and a regular file at `~/.local/bin/clog` to `*.pre-clog-pkg.bak`, symlinks `bin/clog` in their place, and prompts for a log root (default `~/clog-logs`). It never deletes or moves your existing logs. Review the generated config afterward and add any custom `--family` values your agents use.
+`--migrate` renames the old `clog.sh`, any real-file copies of the four hooks, and a regular file at `~/.local/bin/clog` to `*.pre-clog-pkg.bak`, symlinks `bin/clog` in their place, and prompts for a log root (default `~/clog-logs`). It never deletes or moves your existing logs. Review the generated config afterward and add any custom `--family` values your agents use.
 
 ## Quick start
 
@@ -88,8 +88,7 @@ Only Claude Code exposes hooks. The other tools get the skills.
 | Hook | Trigger |
 | --- | --- |
 | `post-action-log` | Logs commits, pushes, and PRs |
-| `post-log-reminder` | Warns when the log is stale, on Bash and Agent calls, and writes a `LEARNING` tagged `hook-post-log` |
-| `post-edit-log-check` | Warns when edits pile up without a new entry |
+| `post-log-reminder` | Warns when the log is stale, on Bash and Agent calls. Writes no entry |
 | `post-write-clog` | Logs a `CODE` entry per file edit |
 | `pre-agent-clog` | Logs an `ACTION` entry per subagent dispatch with a description |
 
@@ -98,7 +97,7 @@ Only Claude Code exposes hooks. The other tools get the skills.
 | Claude Code | Yes, registered by `setup.sh` when `~/.claude/settings.json` exists | Yes |
 | Codex, Cursor, OpenCode | No hooks API | Yes |
 
-See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for tool-specific details.
+See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for tool-specific details. Upgrading an install that has `post-edit-log-check`? Remove it by hand: see [Upgrading](docs/INTEGRATIONS.md#upgrading-post-edit-log-check-removed).
 
 ## HTTP API
 
@@ -149,7 +148,6 @@ A non-empty environment variable beats the config file, which beats the built-in
 | `CLOG_CONFIG` | `~/.config/clog/config.yaml` | Config file path. `XDG_CONFIG_HOME` is not consulted. Point it at a per-project or shared config |
 | `CLOG_DISABLE` | unset | Set to `1` to silence all logging, for CI and automation |
 | `CLOG_BIN` | unset | Path to `clog`. Hooks use it when `clog` is not on PATH, before the repo's `bin/clog`. `post-write-clog.sh` ignores it |
-| `CLOG_EDIT_THRESHOLD` | `3` | Edit count at which `post-edit-log-check.sh` warns when no new entry has appeared. `0` disables it |
 | `CLOG_DEFAULT_TAGS` | unset | Comma-separated tags added to every entry before `--tags`. Beats the tags file |
 | `CLOG_TAGS_FILE` | `~/.config/clog/tags.local` | One comma-separated line of default tags, read when `CLOG_DEFAULT_TAGS` is empty. Machine-local |
 | `CLOG_API_TOKEN` | random per launch | Bearer token for `clog serve` |
@@ -176,7 +174,7 @@ npm run check
 | --- | --- |
 | `bin/clog` | The CLI (bash and `jq`) |
 | `lib/` | Config and JSONL helpers |
-| `hooks/` | The five Claude Code hooks |
+| `hooks/` | The four Claude Code hooks |
 | `skills/` | The eight skills |
 | `src/server/` | The HTTP API (Hono) |
 | `config/` | `config.yaml.example`, `rules.md` |

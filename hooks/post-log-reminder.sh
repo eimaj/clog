@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # post-log-reminder.sh — warn if no log entries have been written recently.
-# PostToolUse hook on Bash; exit 0 always (advisory only).
+# PostToolUse hook on Bash and Agent; warns only, writes no log entry; exit 0 always.
 
 # Resolve symlinks so SCRIPT_DIR points to the real install location
 SOURCE="${BASH_SOURCE[0]}"
@@ -36,32 +36,9 @@ if [[ -f "$MARKER" ]]; then
   fi
 fi
 
-# Resolve clog binary for self-log calls
-CLOG_BIN_RESOLVED=""
-if command -v clog >/dev/null 2>&1; then
-  CLOG_BIN_RESOLVED=$(which clog)
-elif [[ -n "${CLOG_BIN:-}" ]]; then
-  CLOG_BIN_RESOLVED="$CLOG_BIN"
-elif [[ -x "${SCRIPT_DIR}/../bin/clog" ]]; then
-  CLOG_BIN_RESOLVED="${SCRIPT_DIR}/../bin/clog"
-fi
-
-_self_log() {
-  local msg="$1"
-  if [[ -n "$CLOG_BIN_RESOLVED" && -x "$CLOG_BIN_RESOLVED" ]]; then
-    # Only pass --family/--kpi if those values exist in config
-    local family_flag=()
-    local kpi_flag=()
-    [[ -n "${CLOG_FAMILIES:-}" ]] && family_flag=(--family interactive)
-    [[ -n "${CLOG_KPIS:-}" ]] && kpi_flag=(--kpi prompt_gap)
-    "$CLOG_BIN_RESOLVED" LEARNING "$msg" --agent hook-post-log "${family_flag[@]}" "${kpi_flag[@]}" 2>/dev/null || true
-  fi
-}
-
 if [[ ! -f "$LOG_FILE" ]]; then
   touch "$MARKER"
   echo "WARNING: No log entries today. Log actions with: clog <TYPE> \"<summary>\""
-  _self_log "post-log-reminder: no log file today — agent has not logged yet"
   exit 0
 fi
 
@@ -72,7 +49,6 @@ if [[ $ELAPSED -gt $THRESHOLD ]]; then
   MINS=$(( ELAPSED / 60 ))
   touch "$MARKER"
   echo "WARNING: Last log entry was ${MINS}m ago. Log actions with: clog <TYPE> \"<summary>\""
-  _self_log "post-log-reminder: log stale ${MINS}m — agent not logging regularly"
 fi
 
 exit 0
