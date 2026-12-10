@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The five Claude Code hooks under `hooks/` and what each writes or prints. Reverse-engineered from the scripts at `b5d2927` (main) and verified by piping fixture JSON into each hook with a scratch config.
+The four Claude Code hooks under `hooks/` and what each writes or prints. Reverse-engineered from the scripts at `b5d2927` (main) and verified by piping fixture JSON into each hook with a scratch config.
 
 ## Requirements
 
@@ -128,26 +128,15 @@ After writing, the hook SHALL run its own auto-commit when `auto_commit.enabled`
 - **THEN** the hook runs no git command after writing
 
 ### Requirement: post-log-reminder.sh warning
-On PostToolUse for Bash and Agent, the hook SHALL print `WARNING: Last log entry was <N>m ago. Log actions with: clog <TYPE> "<summary>"` to stdout when today's log file is older than `reminder_threshold_seconds`, or `WARNING: No log entries today. …` when the file does not exist. A threshold of `0` SHALL disable the hook.
+On PostToolUse for Bash and Agent, the hook SHALL print `WARNING: Last log entry was <N>m ago. Log actions with: clog <TYPE> "<summary>"` to stdout when today's log file is older than `reminder_threshold_seconds`, or `WARNING: No log entries today. …` when the file does not exist. A threshold of `0` SHALL disable the hook. It SHALL write nothing to the log.
 
 #### Scenario: Stale log
 - **WHEN** today's file was last modified longer ago than the threshold and no marker is fresh
-- **THEN** the warning is printed on stdout
+- **THEN** the warning is printed on stdout and no entry is appended
 
 #### Scenario: No file today
 - **WHEN** today's file does not exist
-- **THEN** the "No log entries today" warning is printed on stdout
-
-### Requirement: post-log-reminder.sh self-log
-On each warning the hook SHALL write a `LEARNING` entry with `agent` `hook-post-log` when a CLI can be resolved (the warning is still printed when none can). It SHALL add `--family interactive --kpi prompt_gap` whenever the configured lists are non-empty, even if those values are not in the lists, in which case the entry carries `validation`.
-
-#### Scenario: Self-log on warning
-- **WHEN** a warning is printed with the example lists configured
-- **THEN** a `LEARNING` entry with `agent` `hook-post-log`, `family` `interactive` and `kpi` `prompt_gap` is appended
-
-#### Scenario: Custom lists without those values
-- **WHEN** the configured `families` list does not contain `interactive`
-- **THEN** the self-logged entry carries `validation` `unknown_family`
+- **THEN** the "No log entries today" warning is printed on stdout and no file is created
 
 ### Requirement: post-log-reminder.sh throttle
 The hook SHALL touch a single marker file `$TMPDIR/clog-reminder-warned`, shared across sessions, on each warning, and SHALL print nothing while that marker is younger than the threshold.
@@ -155,13 +144,6 @@ The hook SHALL touch a single marker file `$TMPDIR/clog-reminder-warned`, shared
 #### Scenario: Within window
 - **WHEN** the marker file is younger than the threshold
 - **THEN** nothing is printed and nothing is written
-
-### Requirement: post-edit-log-check.sh
-On PostToolUse for Edit, Write, MultiEdit and NotebookEdit, the hook SHALL count edits since the log file's mtime last changed, per session (`CLAUDE_CODE_SESSION_ID`, else `CLAUDE_SESSION_ID`, else `CODEX_SESSION_ID`, else `CURSOR_SESSION_ID`, else `default`), and SHALL print `LEDGER: <N> edits since last clog entry. Log a CODE entry before continuing.` to stderr on every invocation where the count is at or above `CLOG_EDIT_THRESHOLD` (default 3; `0` disables). It SHALL write nothing to the log.
-
-#### Scenario: Third and fourth edits
-- **WHEN** four edit events arrive with no new log entry between them
-- **THEN** the third and the fourth invocations each print the LEDGER line on stderr
 
 ### Requirement: post-write-clog.sh
 On PostToolUse for Edit, Write, MultiEdit and NotebookEdit, the hook SHALL write a `CODE` entry `auto: wrote <path>` with `--file <path>`, `--session` from the payload's `session_id` (else the session env chain), `--model` from `CLAUDE_MODEL` and `--repo` from the git root containing the file. It SHALL do nothing when the payload has no path, and SHALL exit silently with no inline fallback when no CLI can be resolved.
@@ -200,25 +182,25 @@ The model part SHALL be omitted when `model` is absent. The type SHALL default t
 - **THEN** the entry's `summary` is `dispatch  — d1`
 
 ### Requirement: Installer coverage
-`setup.sh` SHALL symlink `post-action-log.sh`, `post-log-reminder.sh`, `post-edit-log-check.sh`, `post-write-clog.sh` and `pre-agent-clog.sh` into `~/.claude/hooks/`, and SHALL also symlink `bin/clog` there as `clog.sh`. A `clog.sh` whose `realpath` equals that of this repo's `bin/clog` (relative link, `/private` prefix or chained symlinks included) SHALL NOT count as an existing install; a link to another clone or a regular file SHALL. `$AI_LOG_ROOT` SHALL NOT.
+`setup.sh` SHALL symlink `post-action-log.sh`, `post-log-reminder.sh`, `post-write-clog.sh` and `pre-agent-clog.sh` into `~/.claude/hooks/`, and SHALL also symlink `bin/clog` there as `clog.sh`. A `clog.sh` whose `realpath` equals that of this repo's `bin/clog` (relative link, `/private` prefix or chained symlinks included) SHALL NOT count as an existing install; a link to another clone or a regular file SHALL. `$AI_LOG_ROOT` SHALL NOT.
 
 #### Scenario: Symlinks after wiring
 - **WHEN** `setup.sh` wires Claude Code
-- **THEN** `~/.claude/hooks/` contains symlinks for all five hooks and `clog.sh`
+- **THEN** `~/.claude/hooks/` contains symlinks for all four hooks and `clog.sh`
 
 #### Scenario: Re-run after install
 - **WHEN** `~/.claude/hooks/clog.sh` links to this repo's `bin/clog` and `setup.sh` runs without `--migrate`
 - **THEN** it does not stop with the existing-install warning
 
 ### Requirement: Installer hook registration
-`setup.sh` SHALL register all five hooks in an existing `~/.claude/settings.json` through one routine, `register_hook EVENT TOOL HOOK_PATH`, called once per (event, tool, hook), and SHALL skip registration when the file is absent. Each call is evaluated independently, so an earlier registration never blocks a later one.
+`setup.sh` SHALL register all four hooks in an existing `~/.claude/settings.json` through one routine, `register_hook EVENT TOOL HOOK_PATH`, called once per (event, tool, hook), and SHALL skip registration when the file is absent. Each call is evaluated independently, so an earlier registration never blocks a later one.
 
 #### Scenario: Fresh install with settings.json
 - **WHEN** `setup.sh` wires Claude Code and `settings.json` exists with none of the hooks registered
-- **THEN** under `PostToolUse` it gains `post-action-log.sh` and `post-log-reminder.sh` on Bash, `post-edit-log-check.sh` and `post-write-clog.sh` on Edit, Write, MultiEdit and NotebookEdit, and `post-log-reminder.sh` on Agent; under `PreToolUse` it gains `pre-agent-clog.sh` on Agent
+- **THEN** under `PostToolUse` it gains `post-action-log.sh` and `post-log-reminder.sh` on Bash, `post-write-clog.sh` on Edit, Write, MultiEdit and NotebookEdit, and `post-log-reminder.sh` on Agent; under `PreToolUse` it gains `pre-agent-clog.sh` on Agent
 
 #### Scenario: Re-run with the edit hook present
-- **WHEN** `post-edit-log-check.sh` is already registered but the Agent, `post-write-clog.sh` and `pre-agent-clog.sh` registrations are missing
+- **WHEN** `post-write-clog.sh` is already registered on the edit tools but the Agent and `pre-agent-clog.sh` registrations are missing
 - **THEN** the missing registrations are added and nothing already present is duplicated
 
 ### Requirement: Hook registration coverage check
