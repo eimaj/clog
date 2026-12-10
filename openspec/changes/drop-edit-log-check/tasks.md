@@ -13,3 +13,4 @@
 ## Workflow follow-up
 
 - Archive this change after merge (not in this PR).
+- At archive, change "The five Claude Code hooks" to "The four Claude Code hooks" in the Purpose line of `openspec/specs/hooks/spec.md`; the delta cannot change Purpose.
