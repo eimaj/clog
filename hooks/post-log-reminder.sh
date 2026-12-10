@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # post-log-reminder.sh — warn if no log entries have been written recently.
-# PostToolUse hook on Bash; exit 0 always (advisory only).
+# PostToolUse hook on Bash and Agent; warns only, writes no log entry; exit 0 always.
 
 # Resolve symlinks so SCRIPT_DIR points to the real install location
 SOURCE="${BASH_SOURCE[0]}"

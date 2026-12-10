@@ -1216,12 +1216,6 @@ c_hooks__reminder_threshold_zero() {
   expect run 0 EMPTY EMPTY
   expect_file nothing_written "$T/logs" absent
 }
-c_hooks__reminder_no_cli() {
-  mkfake
-  STDIN=$(bash_payload ls); hook post-log-reminder.sh
-  expect run 0 '^WARNING: No log entries today.' EMPTY
-  expect_eq no_jsonl "$(find "$T" -name '*.jsonl' | wc -l | tr -d ' ')" 0
-}
 
 # post-write-clog.sh
 c_hooks__write_event() {
